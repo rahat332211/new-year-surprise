@@ -8,7 +8,7 @@
 <title>নতুন বছরের সারপ্রাইজ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Caveat:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -204,10 +204,70 @@ body.env-opening #sky i{animation-play-state:paused}
 .door-stage.open .door-panel.left{transform:rotateY(-104deg)}
 .door-stage.open .door-panel.right{transform:rotateY(104deg)}
 .door-stage.open .door-light,.door-stage.open .door-rays{opacity:1}
-.msg-card{margin-top:28px;max-width:400px;width:100%;background:var(--card);border:1px solid var(--line);
-  border-radius:18px;padding:20px;text-align:center;font-size:18px;line-height:1.65;opacity:0;transform:translateY(12px);
-  transition:opacity .9s .5s,transform .9s .5s;white-space:pre-wrap;word-break:break-word}
-.msg-card.show{opacity:1;transform:none}
+/* Letter — lined paper unfolds after the door, a pen writes the message.
+   Motion is transform/opacity only; the writing reveal is per-grapheme
+   opacity synced to the pen tip in JS. */
+.letter-stage{position:relative;width:min(402px,94vw);margin-top:20px;perspective:1100px;
+  cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.letter-stage:focus-visible{outline:2px solid var(--accent);outline-offset:8px;border-radius:14px}
+.letter-glow{position:absolute;inset:-34px -30px;z-index:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 46%,rgba(255,220,140,.5) 0%,rgba(255,180,80,.2) 46%,transparent 72%);
+  transition:opacity 1.1s ease}
+.letter-stage.lit .letter-glow{opacity:1}
+.letter-paper{position:relative;z-index:1;height:clamp(356px,54dvh,524px);transform:rotate(-1deg);
+  transform-origin:50% 38%;border-radius:8px 16px 10px 18px;color:#20356b;
+  background:
+    radial-gradient(120% 70% at 18% 0%,rgba(255,255,255,.95),transparent 55%),
+    radial-gradient(90% 60% at 88% 100%,rgba(240,214,170,.5),transparent 60%),
+    linear-gradient(172deg,#fffdf4 0%,#fdf6e0 52%,#f8ead0 100%);
+  box-shadow:0 26px 48px -14px rgba(0,0,0,.62),0 6px 16px rgba(0,0,0,.35),
+    inset 0 0 0 1px rgba(190,150,80,.35),inset 0 -18px 30px rgba(214,178,110,.22)}
+.letter-paper::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:1.5px;z-index:1;
+  background:rgba(244,114,148,.55);pointer-events:none}
+.letter-shade{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(120,84,30,.34) 0%,transparent 30%,rgba(120,84,30,.3) 50%,
+    transparent 68%,rgba(120,84,30,.36) 100%)}
+.letter-crease{position:absolute;left:0;right:0;height:2px;z-index:3;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(150,110,55,.5) 18%,rgba(150,110,55,.5) 82%,transparent);
+  box-shadow:0 3px 5px rgba(150,110,55,.28);transition:opacity .8s ease .15s}
+.letter-crease.c1{top:33.3%}.letter-crease.c2{top:66.6%}
+.letter-stage.folded .letter-crease{opacity:1}
+.washi{position:absolute;top:-13px;left:50%;z-index:5;width:118px;height:30px;pointer-events:none;
+  transform:translateX(-50%) rotate(-3deg);border-radius:3px;opacity:.92;
+  background:repeating-linear-gradient(45deg,rgba(255,158,186,.85) 0 10px,rgba(255,196,214,.85) 10px 20px);
+  box-shadow:0 3px 8px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.4)}
+.letter-scroll{position:absolute;inset:24px 8px 12px 6px;z-index:2;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;overscroll-behavior:contain}
+.letter-scroll::-webkit-scrollbar{display:none}
+.letter-lines{position:relative;min-height:100%;padding:6px 16px 104px 46px;
+  font-family:"Caveat","Baloo Da 2","Hind Siliguri",cursive;font-weight:600;
+  font-size:21px;line-height:1.92;word-break:break-word;
+  background-image:repeating-linear-gradient(180deg,transparent 0,transparent calc(1.92em - 1.5px),
+    rgba(96,140,205,.42) calc(1.92em - 1.5px),rgba(96,140,205,.42) 1.92em);
+  background-position:0 12px}
+.letter-lines.small{font-size:18.5px}
+.letter-lines.tiny{font-size:16.5px}
+.letter-para{margin:0 0 .55em}
+.letter-para.greet{color:#a4133c;font-weight:700;font-size:1.12em;transform:rotate(-.6deg)}
+.letter-para.sign{margin-top:.9em;text-align:right;color:#a4133c;font-weight:700;
+  font-size:1.22em;transform:rotate(-2deg);padding-right:6px}
+.letter-lines .ch{opacity:0;transition:opacity .16s ease}
+.letter-lines .ch.ink{opacity:1}
+.letter-sticker{position:absolute;z-index:4;pointer-events:none;line-height:1;
+  filter:drop-shadow(0 3px 5px rgba(120,60,20,.35))}
+.letter-sticker.teddy{left:2px;bottom:2px;width:96px;height:96px;transform:rotate(-4deg)}
+.letter-sticker.heart-a{right:14px;top:16px;font-size:27px;color:#f43f6e;transform:rotate(12deg);
+  text-shadow:0 0 0 #fff,-1.5px 0 0 #fff,1.5px 0 0 #fff,0 -1.5px 0 #fff,0 1.5px 0 #fff}
+.letter-sticker.heart-b{right:44px;top:44px;font-size:17px;color:#ff8fab;transform:rotate(-10deg);
+  text-shadow:0 0 0 #fff,-1.2px 0 0 #fff,1.2px 0 0 #fff,0 -1.2px 0 #fff,0 1.2px 0 #fff}
+.letter-sticker.star-a{left:14px;top:20px;font-size:19px;color:#e9a13b;transform:rotate(-14deg)}
+.letter-sticker.heart-c{right:18px;bottom:20px;font-size:20px;color:#ff5c8a;transform:rotate(9deg);
+  text-shadow:0 0 0 #fff,-1.2px 0 0 #fff,1.2px 0 0 #fff,0 -1.2px 0 #fff,0 1.2px 0 #fff}
+.letter-pen{position:absolute;left:0;top:0;z-index:6;width:60px;height:170px;pointer-events:none;opacity:0;
+  transform-origin:30px 158px;filter:drop-shadow(7px 10px 7px rgba(40,25,5,.38));
+  will-change:transform,opacity}
+.letter-pen svg{display:block;width:100%;height:100%}
+#letterHint{min-height:23px}
 
 /* Stars */
 .star-stage{position:relative;width:min(340px,92vw);height:300px;margin-top:18px}
@@ -465,8 +525,8 @@ body.env-opening #sky i{animation-play-state:paused}
     </div>
     <div class="field" id="f-message">
       <label for="inMessage">তোমার মেসেজ</label>
-      <textarea id="inMessage" placeholder="দরজা খুললে এই মেসেজটা দেখবে সে..."></textarea>
-      <div class="hint">একটা মেসেজ লেখো — দরজার ওপারে এটাই থাকবে</div>
+      <textarea id="inMessage" placeholder="চিঠিতে কলম দিয়ে এই মেসেজটাই লেখা হবে..."></textarea>
+      <div class="hint">একটা মেসেজ লেখো — চিঠিতে এটাই লেখা হবে</div>
     </div>
     <div class="field" id="f-promise">
       <label for="inPromise">তোমার ওয়াদা / প্রতিশ্রুতি</label>
@@ -673,9 +733,82 @@ body.env-opening #sky i{animation-play-state:paused}
           <div class="door-panel right"><span class="door-knob"></span></div>
         </div></div>
       </div>
-      <div class="msg-card" id="doorMsg"></div>
-      <button class="btn btn-gold btn-next hidden" data-next type="button">আরো আছে →</button>
       <div class="step-label">দরজা খোলো</div>
+    </div>
+
+    <!-- c2) Letter -->
+    <div class="step" data-step="letter" data-label="চিঠি">
+      <h2>তোমার জন্য চিঠি</h2>
+      <p class="sub" id="letterHint">কলমটা লিখছে... পুরোটা দেখতে ট্যাপ করো</p>
+      <div class="letter-stage" id="letterStage" role="button" tabindex="0"
+           aria-label="চিঠি। পুরোটা একবারে দেখতে ট্যাপ করো">
+        <div class="letter-glow" aria-hidden="true"></div>
+        <div class="letter-paper" id="letterPaper">
+          <div class="washi" aria-hidden="true"></div>
+          <div class="letter-scroll" id="letterScroll">
+            <div class="letter-lines" id="letterLines"></div>
+          </div>
+          <div class="letter-shade" id="letterShade" aria-hidden="true"></div>
+          <div class="letter-crease c1" aria-hidden="true"></div>
+          <div class="letter-crease c2" aria-hidden="true"></div>
+          <span class="letter-sticker star-a" aria-hidden="true">✦</span>
+          <span class="letter-sticker heart-a" aria-hidden="true">♥</span>
+          <span class="letter-sticker heart-b" aria-hidden="true">♥</span>
+          <span class="letter-sticker heart-c" aria-hidden="true">♥</span>
+          <span class="letter-sticker teddy" aria-hidden="true"><svg viewBox="0 0 120 120">
+            <g stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
+              <circle cx="34" cy="30" r="15" fill="#a9743f"/>
+              <circle cx="86" cy="30" r="15" fill="#a9743f"/>
+              <circle cx="34" cy="30" r="7.5" fill="#e8c39a" stroke="none"/>
+              <circle cx="86" cy="30" r="7.5" fill="#e8c39a" stroke="none"/>
+              <ellipse cx="60" cy="88" rx="30" ry="26" fill="#b9834c"/>
+              <ellipse cx="60" cy="94" rx="17" ry="15" fill="#eed3ac" stroke="none"/>
+              <ellipse cx="33" cy="106" rx="13" ry="9" fill="#a9743f"/>
+              <ellipse cx="87" cy="106" rx="13" ry="9" fill="#a9743f"/>
+              <circle cx="60" cy="46" r="29" fill="#c08b52"/>
+              <ellipse cx="60" cy="56" rx="15" ry="11" fill="#eed3ac" stroke="none"/>
+              <ellipse cx="35" cy="80" rx="10" ry="17" fill="#a9743f" transform="rotate(28 35 80)"/>
+              <ellipse cx="85" cy="80" rx="10" ry="17" fill="#a9743f" transform="rotate(-28 85 80)"/>
+            </g>
+            <circle cx="49" cy="42" r="3.6" fill="#3a2410"/>
+            <circle cx="71" cy="42" r="3.6" fill="#3a2410"/>
+            <circle cx="50.3" cy="40.7" r="1.2" fill="#fff"/>
+            <circle cx="72.3" cy="40.7" r="1.2" fill="#fff"/>
+            <ellipse cx="60" cy="52" rx="5" ry="3.8" fill="#5b3a1c"/>
+            <path d="M60 56 q0 5 -6 5 M60 56 q0 5 6 5" fill="none" stroke="#5b3a1c" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="41" cy="52" r="5" fill="rgba(244,114,148,.55)"/>
+            <circle cx="79" cy="52" r="5" fill="rgba(244,114,148,.55)"/>
+            <path d="M60 100 C46 88 40 80 44 72 C47 66 56 66 60 73 C64 66 73 66 76 72 C80 80 74 88 60 100 Z"
+              fill="#f43f6e" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M50 74 q-3 4 0 8" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.6" stroke-linecap="round"/>
+          </svg></span>
+          <div class="letter-pen" id="letterPen" aria-hidden="true"><svg viewBox="0 0 60 170">
+            <defs>
+              <linearGradient id="penBody" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#3b5bdb"/><stop offset=".38" stop-color="#1e3a8a"/>
+                <stop offset=".72" stop-color="#16296b"/><stop offset="1" stop-color="#0d1b4c"/>
+              </linearGradient>
+              <linearGradient id="penGold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e9b34c"/>
+                <stop offset="1" stop-color="#b97a12"/>
+              </linearGradient>
+            </defs>
+            <rect x="21" y="4" width="18" height="102" rx="9" fill="url(#penBody)"/>
+            <rect x="25" y="10" width="4.5" height="88" rx="2.2" fill="rgba(255,255,255,.42)"/>
+            <rect x="21" y="30" width="18" height="5" fill="url(#penGold)"/>
+            <rect x="39" y="14" width="4" height="42" rx="2" fill="url(#penGold)"/>
+            <circle cx="30" cy="12" r="3.4" fill="url(#penGold)"/>
+            <path d="M21 100 h18 l-2.4 14 h-13.2 Z" fill="#101c42"/>
+            <rect x="21" y="100" width="18" height="5" fill="url(#penGold)"/>
+            <path d="M23.4 114 L36.6 114 L30 158 Z" fill="url(#penGold)"/>
+            <path d="M30 122 L30 152" stroke="#8a5c0d" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="30" cy="120" r="2.3" fill="#8a5c0d"/>
+            <path d="M26 126 q4 3 8 0" fill="none" stroke="rgba(138,92,13,.65)" stroke-width="1.6"/>
+          </svg></div>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-next hidden" data-next type="button">এগিয়ে যাও →</button>
+      <div class="step-label">চিঠি</div>
     </div>
 
     <!-- d) Stars -->
@@ -947,7 +1080,7 @@ function startRecipient(data,preview){
 
   /* fill content */
   $("envTitle").textContent=data.r+", তোমার জন্য";
-  $("doorMsg").textContent=data.m;
+  buildLetter(data);
   $("lanternPromise").textContent=data.p;
   $("senderPromiseLabel").textContent=data.s+"-এর ওয়াদা";
   $("senderPromise").textContent=data.p;
@@ -956,9 +1089,8 @@ function startRecipient(data,preview){
 
   /* reset interactive bits */
   resetEnvelope();
-  $("doorStage").classList.remove("open");
-  $("doorMsg").classList.remove("show");
-  $("doorHint").textContent="দরজায় ট্যাপ করো";
+  resetDoor();
+  resetLetter();
   document.querySelectorAll("[data-next]").forEach(function(b){
     if(b.closest('[data-step="finale"]'))return;
     b.classList.add("hidden");
@@ -966,7 +1098,7 @@ function startRecipient(data,preview){
   resetHeart();buildStars();buildFlies();resetLantern();
   $("ownPromise").value="";$("finalMsg").textContent="";
 
-  steps=["envelope","heart","door"];
+  steps=["envelope","heart","door","letter"];
   if(data.sm&&data.sm.length)steps.push("stars");
   if(data.ff&&data.ff.length)steps.push("flies");
   steps.push("lantern","count","finale","promise");
@@ -1012,6 +1144,7 @@ function showStep(i,animate){
     d.classList.toggle("on",j<=i);
   });
   window.scrollTo(0,0);
+  if(name==="letter")startLetter();
   if(name==="count")runCountdown();
   if(name==="finale")startFireworks();else stopFireworks();
 }
@@ -1020,7 +1153,7 @@ document.querySelectorAll("[data-next]").forEach(function(b){
   b.addEventListener("click",nextStep);
 });
 $("backBtn").addEventListener("click",function(){
-  stopFireworks();hideCurtain();
+  stopFireworks();hideCurtain();stopLetter();clearTimeout(doorTimer);
   $("recipient").style.display="none";
   $("creator").style.display="block";
   $("backBtn").classList.add("hidden");
@@ -1028,7 +1161,7 @@ $("backBtn").addEventListener("click",function(){
   window.scrollTo(0,0);
 });
 $("btnOwn").addEventListener("click",function(){
-  stopFireworks();hideCurtain();
+  stopFireworks();hideCurtain();stopLetter();clearTimeout(doorTimer);
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   $("recipient").style.display="none";
   $("creator").style.display="block";
@@ -1229,19 +1362,223 @@ $("heartSkip").addEventListener("click",function(){
   setTimeout(function(){if(steps[cur]==="heart")nextStep()},1300);
 });
 
-/* door */
+/* door — opens with golden light, then flows into the letter */
+var doorTimer=null;
+function resetDoor(){
+  clearTimeout(doorTimer);doorTimer=null;
+  $("doorStage").classList.remove("open");
+  $("doorHint").textContent="দরজায় ট্যাপ করো";
+}
 function openDoor(){
   var st=$("doorStage");
-  if(st.classList.contains("open"))return;
+  if(st.classList.contains("open")){
+    /* second tap: skip the wait, go straight to the letter */
+    if(doorTimer){clearTimeout(doorTimer);doorTimer=null;
+      if(steps[cur]==="door")nextStep()}
+    return;
+  }
   st.classList.add("open");
-  $("doorHint").textContent="তোমার জন্য একটা মেসেজ আছে";
-  $("doorMsg").classList.add("show");
-  setTimeout(function(){
-    st.closest(".step").querySelector("[data-next]").classList.remove("hidden");
-  },1100);
+  $("doorHint").textContent="তোমার জন্য একটা চিঠি আছে...";
+  doorTimer=setTimeout(function(){
+    doorTimer=null;
+    if(steps[cur]==="door")nextStep();
+  },REDUCED?450:1650);
 }
 $("doorStage").addEventListener("click",openDoor);
 $("doorStage").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")openDoor()});
+
+/* letter — paper unfolds, pen writes greeting + message + signature.
+   Text is split into grapheme clusters (so Bengali conjuncts/matra stay
+   whole) and revealed in sync with the pen tip. Tap completes instantly. */
+var letterState="idle"; /* idle | unfolding | writing | done */
+var letterItems=[],letterTotalWeight=0,letterRAF=null,letterTimers=[];
+var letterPenPos=null,letterRevealed=0;
+function graphemes(text){
+  if(window.Intl&&Intl.Segmenter){
+    try{
+      var seg=new Intl.Segmenter("bn",{granularity:"grapheme"});
+      return Array.from(seg.segment(text),function(s){return s.segment});
+    }catch(e){}
+  }
+  /* fallback: base + combining marks, virama pulls the next consonant in */
+  var out=[],cur="";
+  Array.from(text).forEach(function(c){
+    var cp=c.codePointAt(0);
+    var combining=(cp>=0x300&&cp<=0x36f)||cp===0x981||cp===0x982||cp===0x983||
+      cp===0x9bc||(cp>=0x9be&&cp<=0x9c4)||cp===0x9c7||cp===0x9c8||
+      (cp>=0x9cb&&cp<=0x9cd)||cp===0x9d7||cp===0x9e2||cp===0x9e3||cp===0x200d;
+    if(cur&&(combining||cur.endsWith("\u09cd")||cur.endsWith("\u200d")))cur+=c;
+    else{if(cur)out.push(cur);cur=c}
+  });
+  if(cur)out.push(cur);
+  return out;
+}
+function buildLetter(data){
+  var box=$("letterLines");
+  box.innerHTML="";
+  letterItems=[];letterTotalWeight=0;
+  var paras=[{text:"প্রিয় "+data.r+",",cls:"greet",pause:12}];
+  String(data.m||"").split(/\n+/).forEach(function(p){
+    if(p.trim())paras.push({text:p.trim(),cls:"",pause:9});
+  });
+  paras.push({text:"— "+data.s,cls:"sign",pause:0});
+  var charCount=0;
+  paras.forEach(function(p,pi){
+    if(pi>0)letterTotalWeight+=paras[pi-1].pause;
+    var div=document.createElement("div");
+    div.className="letter-para"+(p.cls?" "+p.cls:"");
+    graphemes(p.text).forEach(function(g){
+      var sp=document.createElement("span");
+      sp.className="ch";sp.textContent=g;
+      div.appendChild(sp);
+      letterTotalWeight+=1;charCount++;
+      letterItems.push({el:sp,at:letterTotalWeight});
+    });
+    box.appendChild(div);
+  });
+  box.classList.toggle("small",charCount>240&&charCount<=520);
+  box.classList.toggle("tiny",charCount>520);
+}
+function letterAfter(ms,fn){letterTimers.push(setTimeout(fn,ms))}
+function clearLetterTimers(){
+  letterTimers.forEach(clearTimeout);letterTimers=[];
+  if(letterRAF){cancelAnimationFrame(letterRAF);letterRAF=null}
+}
+function setPen(x,y,rot,scale,opacity){
+  var pen=$("letterPen");
+  pen.style.transform="translate3d("+(x-30)+"px,"+(y-158)+"px,0) rotate("+rot+"deg) scale("+scale+")";
+  if(opacity!==undefined)pen.style.opacity=opacity;
+  letterPenPos={x:x,y:y,rot:rot,scale:scale};
+}
+function resetLetter(){
+  clearLetterTimers();
+  letterState="idle";letterRevealed=0;letterPenPos=null;
+  var stage=$("letterStage"),paper=$("letterPaper"),pen=$("letterPen");
+  stage.classList.remove("lit","folded");
+  [paper,pen,$("letterShade")].forEach(function(el){
+    if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel()});
+  });
+  pen.style.opacity="0";pen.style.transform="";
+  letterItems.forEach(function(it){it.el.classList.remove("ink")});
+  $("letterScroll").scrollTop=0;
+  $("letterHint").textContent="কলমটা লিখছে... পুরোটা দেখতে ট্যাপ করো";
+}
+function stopLetter(){clearLetterTimers()}
+function finishLetter(instant){
+  if(letterState==="done")return;
+  clearLetterTimers();
+  letterState="done";
+  var paper=$("letterPaper"),pen=$("letterPen"),stage=$("letterStage");
+  if(paper.getAnimations)paper.getAnimations().forEach(function(a){a.cancel()});
+  if($("letterShade").getAnimations)$("letterShade").getAnimations().forEach(function(a){a.cancel()});
+  $("letterShade").style.opacity="0";
+  stage.classList.remove("folded");
+  stage.classList.add("lit");
+  letterItems.forEach(function(it){it.el.classList.add("ink")});
+  letterRevealed=letterItems.length;
+  /* pen lifts and rests along the right edge of the paper */
+  var rest={x:paper.clientWidth-96,y:paper.clientHeight-18,rot:33,scale:.8};
+  if(instant||REDUCED||!pen.animate||!letterPenPos){
+    setPen(rest.x,rest.y,rest.rot,rest.scale,.96);
+  }else{
+    var from=pen.style.transform;
+    setPen(rest.x,rest.y,rest.rot,rest.scale,.96);
+    pen.animate(
+      [{transform:from,opacity:1},
+       {transform:"translate3d("+(rest.x-30)+"px,"+(rest.y-196)+"px,0) rotate(44deg) scale(.92)",opacity:1,offset:.45},
+       {transform:pen.style.transform,opacity:.96}],
+      {duration:640,easing:"cubic-bezier(.22,.8,.24,1)"});
+  }
+  $("letterHint").textContent="ভালোবাসা দিয়ে লেখা ♥";
+  var btn=stage.closest(".step").querySelector("[data-next]");
+  btn.classList.remove("hidden");
+  if(btn.animate&&!REDUCED){
+    btn.animate([{transform:"translate3d(0,14px,0)",opacity:0},
+                 {transform:"translate3d(0,0,0)",opacity:1}],
+                {duration:340,easing:"cubic-bezier(.22,.8,.24,1)"});
+  }
+}
+function startLetter(){
+  if(letterState!=="idle")return;
+  var stage=$("letterStage"),paper=$("letterPaper");
+  if(REDUCED||!paper.animate){finishLetter(true);return}
+  letterState="unfolding";
+  stage.classList.add("lit","folded");
+  paper.animate(
+    [{transform:"rotate(-1deg) translate3d(0,30px,0) scaleY(.26) rotateX(44deg)",opacity:0},
+     {opacity:1,offset:.28},
+     {transform:"rotate(-1deg) translate3d(0,-4px,0) scaleY(1.03) rotateX(-5deg)",opacity:1,offset:.74},
+     {transform:"rotate(-1deg) translate3d(0,0,0) scaleY(1) rotateX(0deg)",opacity:1}],
+    {duration:980,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
+  $("letterShade").animate(
+    [{opacity:1},{opacity:.55,offset:.55},{opacity:0}],
+    {duration:980,easing:"ease-out",fill:"forwards"});
+  letterAfter(760,function(){stage.classList.remove("folded")});
+  letterAfter(1010,beginWriting);
+}
+function beginWriting(){
+  if(letterState!=="unfolding")return;
+  letterState="writing";
+  var paper=$("letterPaper"),scroll=$("letterScroll");
+  var duration=Math.min(7600,Math.max(2800,letterTotalWeight*52));
+  var t0=performance.now();
+  /* pen starts at the first character */
+  var first=letterItems[0];
+  if(first){
+    var pr=paper.getBoundingClientRect(),fr=first.el.getBoundingClientRect();
+    setPen(fr.left-pr.left,fr.bottom-pr.top-4,34,.82,0);
+    $("letterPen").animate([{opacity:0},{opacity:1}],
+      {duration:300,easing:"ease",fill:"forwards"});
+  }
+  function frame(now){
+    if(letterState!=="writing")return;
+    var t=Math.min(1,(now-t0)/duration);
+    /* gentle ease at both ends, steady hand in the middle */
+    var eased=t<.06?t*t/.06:(t>.94?1-(1-t)*(1-t)/.06:t);
+    var target=eased*letterTotalWeight;
+    while(letterRevealed<letterItems.length&&letterItems[letterRevealed].at<=target){
+      letterItems[letterRevealed].el.classList.add("ink");
+      letterRevealed++;
+    }
+    var cur=letterItems[Math.max(0,letterRevealed-1)];
+    if(cur){
+      var pr2=paper.getBoundingClientRect(),cr=cur.el.getBoundingClientRect();
+      var tx=cr.right-pr2.left+2,ty=cr.bottom-pr2.top-5;
+      var p=letterPenPos||{x:tx,y:ty};
+      var dx=tx-p.x,dy=ty-p.y;
+      var dist=Math.sqrt(dx*dx+dy*dy);
+      var k=dist>90?.16:.42; /* sweep back to the next line, track tightly otherwise */
+      var nx=p.x+dx*k,ny=p.y+dy*k;
+      var lift=dist>90?1.14:1;
+      var wiggle=Math.sin(now/95)*2.6;
+      setPen(nx,ny,34+wiggle,.82*lift,1);
+      /* keep the writing line in view on long letters */
+      var want=Math.max(0,cur.el.offsetTop-scroll.clientHeight*.52);
+      if(Math.abs(scroll.scrollTop-want)>2)
+        scroll.scrollTop+=(want-scroll.scrollTop)*.14;
+    }
+    if(t>=1){finishLetter(false);return}
+    letterRAF=requestAnimationFrame(frame);
+  }
+  letterRAF=requestAnimationFrame(frame);
+}
+(function(){
+  var stage=$("letterStage"),downAt=0,downX=0,downY=0;
+  stage.addEventListener("pointerdown",function(e){
+    downAt=Date.now();downX=e.clientX;downY=e.clientY;
+  });
+  stage.addEventListener("pointerup",function(e){
+    if(letterState!=="writing"&&letterState!=="unfolding")return;
+    var moved=Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY);
+    if(moved<12&&Date.now()-downAt<500)finishLetter(false);
+  });
+  stage.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){
+      e.preventDefault();
+      if(letterState==="writing"||letterState==="unfolding")finishLetter(false);
+    }
+  });
+})();
 
 /* stars */
 var STAR_POS=[[62,110],[118,58],[170,100],[222,58],[278,110]];
